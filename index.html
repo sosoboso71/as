@@ -1,0 +1,314 @@
+ <!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Hyper Neon Overlay Final</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+}
+
+#overlay {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+/* FUNDAL MULTICOLOR SOFT */
+.bg {
+    position: absolute;
+    inset: -15%;
+    background: linear-gradient(45deg,
+        #ff0000, #ff9900, #ffff00, #00ff00,
+        #00ffff, #0000ff, #ff00ff, #ff0066);
+    background-size: 500% 500%;
+    animation: bgMove 4s linear infinite;
+    filter: blur(30px);
+    opacity: 0.25;
+}
+@keyframes bgMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 0%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* SCENE DISTINCTE */
+.scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.scene1 {
+    background: radial-gradient(circle at left center,
+        rgba(255,255,255,0.45), transparent 70%);
+    animation: s1 1.3s infinite;
+}
+@keyframes s1 {
+    0% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.25); }
+    100% { opacity: 0.2; transform: scale(1); }
+}
+
+.scene2 {
+    background: radial-gradient(circle at right center,
+        rgba(0,255,255,0.45), transparent 70%);
+    animation: s2 1.5s infinite;
+}
+@keyframes s2 {
+    0% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.35); }
+    100% { opacity: 0.15; transform: scale(1); }
+}
+
+.scene3 {
+    background: radial-gradient(circle at top center,
+        rgba(255,0,255,0.45), transparent 70%);
+    animation: s3 1.1s infinite;
+}
+@keyframes s3 {
+    0% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.2); }
+    100% { opacity: 0.1; transform: scale(1); }
+}
+
+.activeScene {
+    opacity: 1 !important;
+    transition: opacity 0.4s linear;
+}
+
+/* STROBE */
+.strobe {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    mix-blend-mode: overlay;
+    animation: strobeFlash 0.12s infinite;
+}
+@keyframes strobeFlash {
+    0% { opacity: 0; }
+    50% { opacity: 0.25; }
+    100% { opacity: 0; }
+}
+
+/* NOISE */
+.noise {
+    position: absolute;
+    inset: 0;
+    background: url('https://i.imgur.com/8QfQ7QF.png');
+    opacity: 0.12;
+    mix-blend-mode: screen;
+    animation: noiseMove 0.12s steps(2) infinite;
+}
+@keyframes noiseMove {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(-12px, 6px); }
+    100% { transform: translate(0,0); }
+}
+
+/* LASERE ORIZONTALE */
+.laser {
+    position: absolute;
+    height: 8px;
+    width: 200%;
+    background: linear-gradient(to right,
+        rgba(0,0,0,0),
+        #ffffff,
+        #00ffff,
+        #ff00ff,
+        rgba(0,0,0,0));
+    opacity: 0.9;
+    filter: blur(3px);
+    animation: laserMove 0.8s linear infinite;
+}
+@keyframes laserMove {
+    0% { transform: translateX(-120%) rotate(var(--angle)); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translateX(20%) rotate(var(--angle)); opacity: 1; }
+    100% { transform: translateX(140%) rotate(var(--angle)); opacity: 0; }
+}
+
+/* PLOAIE DE LUMINITE */
+.rainLight {
+    position: absolute;
+    width: 4px;
+    height: 40px;
+    background: linear-gradient(to bottom,
+        #ffffff,
+        #ff0000,
+        #ffff00,
+        #00ff00,
+        #00ffff,
+        #ff00ff);
+    filter: blur(1.5px);
+    animation: rainFall 0.45s linear infinite;
+    opacity: 0.9;
+}
+@keyframes rainFall {
+    0% { transform: translateY(-60px); opacity: 1; }
+    100% { transform: translateY(120vh); opacity: 0; }
+}
+
+/* EQUALIZER JOS */
+.eq-bottom {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 2%;
+    height: 22px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    z-index: 9999;
+}
+.eq-bar {
+    flex: 1;
+    background: linear-gradient(to top,
+        #ff0000,
+        #ff9900,
+        #ffff00,
+        #00ff00,
+        #00ffff,
+        #0000ff,
+        #ff00ff);
+    box-shadow: 0 0 10px #ffffff;
+    border-radius: 999px;
+    transform-origin: bottom;
+    height: 5px;
+}
+
+/* EQUALIZERE LATERALE */
+.eq-side {
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 9999;
+}
+.eq-side.left { left: 1%; }
+.eq-side.right { right: 1%; }
+
+.eq-side-bar {
+    width: 100%;
+    height: 14%;
+    background: linear-gradient(to top,
+        #ff0000,
+        #ff9900,
+        #ffff00,
+        #00ff00,
+        #00ffff,
+        #0000ff,
+        #ff00ff);
+    box-shadow: 0 0 10px #ffffff;
+    border-radius: 999px;
+    transform-origin: center;
+}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+
+    <div class="bg"></div>
+
+    <div class="scene scene1"></div>
+    <div class="scene scene2"></div>
+    <div class="scene scene3"></div>
+
+    <div class="strobe"></div>
+    <div class="noise"></div>
+
+    <div class="eq-bottom" id="eqBottom"></div>
+    <div class="eq-side left" id="eqLeft"></div>
+    <div class="eq-side right" id="eqRight"></div>
+
+</div>
+
+<script>
+const overlay = document.getElementById("overlay");
+const scenes = document.querySelectorAll(".scene");
+const eqBottom = document.getElementById("eqBottom");
+const eqLeft = document.getElementById("eqLeft");
+const eqRight = document.getElementById("eqRight");
+
+let currentScene = 0;
+
+/* LASERE ORIZONTALE */
+for (let i = 0; i < 30; i++) {
+    const laser = document.createElement("div");
+    laser.className = "laser";
+    laser.style.top = Math.random() * 100 + "%";
+    laser.style.setProperty("--angle", (Math.random() * 20 - 10) + "deg");
+    laser.style.animationDelay = (Math.random() * -0.8) + "s";
+    overlay.appendChild(laser);
+}
+
+/* PLOAIE */
+for (let i = 0; i < 120; i++) {
+    const drop = document.createElement("div");
+    drop.className = "rainLight";
+    drop.style.left = Math.random() * 100 + "%";
+    drop.style.animationDelay = (Math.random() * -0.45) + "s";
+    overlay.appendChild(drop);
+}
+
+/* EQUALIZER JOS */
+for (let i = 0; i < 28; i++) {
+    const bar = document.createElement("div");
+    bar.className = "eq-bar";
+    eqBottom.appendChild(bar);
+}
+
+/* EQUALIZERE LATERALE */
+for (let i = 0; i < 6; i++) {
+    const barL = document.createElement("div");
+    barL.className = "eq-side-bar";
+    eqLeft.appendChild(barL);
+
+    const barR = document.createElement("div");
+    barR.className = "eq-side-bar";
+    eqRight.appendChild(barR);
+}
+
+/* EQUALIZERE RANDOM REAL */
+function animateEqualizers() {
+    document.querySelectorAll(".eq-bar").forEach(bar => {
+        const height = 5 + Math.random() * 70;
+        bar.style.transition = (0.1 + Math.random() * 0.4) + "s";
+        bar.style.height = height + "px";
+    });
+
+    document.querySelectorAll(".eq-side-bar").forEach(bar => {
+        const scale = 0.3 + Math.random() * 2.2;
+        bar.style.transition = (0.1 + Math.random() * 0.4) + "s";
+        bar.style.transform = `scaleY(${scale})`;
+    });
+
+    requestAnimationFrame(animateEqualizers);
+}
+animateEqualizers();
+
+/* SCHIMBARE SCENE CLARĂ */
+setInterval(() => {
+    scenes[currentScene].classList.remove("activeScene");
+    currentScene = (currentScene + 1) % scenes.length;
+    scenes[currentScene].classList.add("activeScene");
+}, 2000);
+</script>
+
+</body>
+</html>
